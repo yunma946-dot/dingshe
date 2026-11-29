@@ -682,7 +682,7 @@ def build_profile(profile: dict) -> str:
         }
         video_upload_date = profile.get("video_upload_date") or profile.get("last_updated") or profile.get("first_published")
         if video_upload_date:
-            video_schema["uploadDate"] = video_upload_date
+            video_schema["uploadDate"] = (str(video_upload_date).strip() + 'T00:00:00+08:00' if len(str(video_upload_date).strip()) == 10 else str(video_upload_date).strip())
         if profile.get("video_duration"):
             video_schema["duration"] = profile["video_duration"]
         graph.append(video_schema)
