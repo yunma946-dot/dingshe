@@ -246,18 +246,18 @@ def root_prefix(depth: int) -> str:
     return "../" * depth
 
 
-def site_href(prefix: str, route: str = "") -> str:
-    """Return a relative HTML file link that also works when opened from disk."""
+def site_href(route: str = "") -> str:
+    """Return the public directory URL for a generated page."""
     cleaned = str(route).strip("/")
-    return f"{prefix}{cleaned + '/' if cleaned else ''}index.html"
+    return f"/{cleaned}/" if cleaned else "/"
 
 
 def nav(prefix: str) -> str:
     city_links = "".join(
-        f'<a class="resource-city" href="{site_href(prefix, city["slug"])}" role="menuitem"><span class="resource-copy"><b>{esc(city["name"])}资源</b><small>{esc(city["line"])}</small></span><span class="resource-arrow" aria-hidden="true">↗</span></a>'
+        f'<a class="resource-city" href="{site_href(city["slug"])}" role="menuitem"><span class="resource-copy"><b>{esc(city["name"])}资源</b><small>{esc(city["line"])}</small></span><span class="resource-arrow" aria-hidden="true">↗</span></a>'
         for city in CITIES
     )
-    home_link = site_href(prefix)
+    home_link = site_href()
     return f"""
 <a class="skip" href="#main">跳到主要内容</a>
 <header class="site-header">
@@ -276,8 +276,8 @@ def nav(prefix: str) -> str:
           <div class="resource-grid">{city_links}</div>
         </div>
       </div>
-      <a class="nav-item" href="{site_href(prefix, 'about')}"><span class="nav-text">{esc(HOME_CONTENT['nav_about_label'])}</span></a>
-      <a class="nav-item" href="{site_href(prefix, 'contact')}"><span class="nav-text">{esc(HOME_CONTENT['nav_contact_label'])}</span></a>
+      <a class="nav-item" href="{site_href('about')}"><span class="nav-text">{esc(HOME_CONTENT['nav_about_label'])}</span></a>
+      <a class="nav-item" href="{site_href('contact')}"><span class="nav-text">{esc(HOME_CONTENT['nav_contact_label'])}</span></a>
     </nav>
   </div>
 </header>"""
@@ -285,14 +285,14 @@ def nav(prefix: str) -> str:
 
 def footer(prefix: str) -> str:
     city_links = "".join(
-        f'<a href="{site_href(prefix, city["slug"])}">{city["name"]}</a>' for city in CITIES
+        f'<a href="{site_href(city["slug"])}">{city["name"]}</a>' for city in CITIES
     )
     return f"""
 <footer class="footer">
   <div class="wrap footer-grid">
     <section><div class="footer-brand">{esc(BRAND)}</div><p>{esc(FOOTER_CONTENT['description'])}</p><address class="footer-contact"><a href="mailto:{esc(CONTACT_EMAIL)}"><span>{esc(FOOTER_CONTENT['email_label'])}</span>{esc(CONTACT_EMAIL)}</a><span><b>{esc(FOOTER_CONTENT['address_label'])}</b>{esc(CONTACT_ADDRESS)}</span></address></section>
     <section><h2>{esc(FOOTER_CONTENT['city_nav_title'])}</h2><div class="footer-links">{city_links}</div></section>
-    <section><h2>{esc(FOOTER_CONTENT['site_info_title'])}</h2><div class="footer-links"><a href="{site_href(prefix, 'about')}">{esc(FOOTER_CONTENT['about_label'])}</a><a href="{site_href(prefix, 'contact')}">{esc(FOOTER_CONTENT['contact_label'])}</a><a href="{site_href(prefix, 'privacy')}">{esc(FOOTER_CONTENT['privacy_label'])}</a><a href="{site_href(prefix, 'terms')}">{esc(FOOTER_CONTENT['terms_label'])}</a></div></section>
+    <section><h2>{esc(FOOTER_CONTENT['site_info_title'])}</h2><div class="footer-links"><a href="{site_href('about')}">{esc(FOOTER_CONTENT['about_label'])}</a><a href="{site_href('contact')}">{esc(FOOTER_CONTENT['contact_label'])}</a><a href="{site_href('privacy')}">{esc(FOOTER_CONTENT['privacy_label'])}</a><a href="{site_href('terms')}">{esc(FOOTER_CONTENT['terms_label'])}</a></div></section>
   </div>
   <div class="wrap footer-bottom"><span>{esc(FOOTER_CONTENT['copyright'])}</span></div>
 </footer>
@@ -333,6 +333,28 @@ def page(
 {nav(prefix)}
 <main id="main">{body}</main>
 {footer(prefix)}
+<script>
+if (window.location.protocol === "file:") {{
+  const prefix = {json.dumps(prefix)};
+  const localPageHref = (href) => {{
+    if (href.startsWith("/") && !href.startsWith("//") && href.endsWith("/")) {{
+      return prefix + href.slice(1) + "index.html";
+    }}
+    return href;
+  }};
+
+  for (const link of document.querySelectorAll('a[href^="/"]')) {{
+    link.setAttribute("href", localPageHref(link.getAttribute("href")));
+  }}
+  for (const source of document.querySelectorAll("script[data-random-source]")) {{
+    const cards = JSON.parse(source.textContent);
+    for (const card of cards) {{
+      card.href = localPageHref(card.href);
+    }}
+    source.textContent = JSON.stringify(cards);
+  }}
+}}
+</script>
 </body>
 </html>"""
 
@@ -377,7 +399,7 @@ def media_placeholder(prefix: str, profile: dict, slot: int, cls: str = "", eage
 
 
 def card(prefix: str, profile: dict) -> str:
-    href = site_href(prefix, profile["path"])
+    href = site_href(profile["path"])
     return f"""<article class="profile-card">
   <a class="card-media" href="{href}">{media_placeholder(prefix, profile, 1)}</a>
   <div class="card-body"><div class="card-meta"><span>{profile['city']}精选</span><span>{profile['tag']}风格</span></div>
@@ -396,7 +418,7 @@ def profile_card_payload(prefix: str, profile: dict) -> dict:
             f'{prefix}{profile["media_dir"]}/01-800.webp 800w'
         )
     return {
-        "href": site_href(prefix, profile["path"]),
+        "href": site_href(profile["path"]),
         "image": image,
         "srcset": srcset,
         "alt": media_alt(profile, 1),
@@ -471,7 +493,7 @@ def profile_media_label(profile: dict) -> str:
 def build_home() -> str:
     home = HOME_CONTENT
     city_cards = "".join(
-        f'<a class="city-card" href="{site_href("", city["slug"])}"><div><h3>{esc(city["name"])}</h3><p>{esc(city["line"])}</p></div><span class="city-card-link">{esc(home["city_card_link_label"])} →</span></a>'
+        f'<a class="city-card" href="{site_href(city["slug"])}"><div><h3>{esc(city["name"])}</h3><p>{esc(city["line"])}</p></div><span class="city-card-link">{esc(home["city_card_link_label"])} →</span></a>'
         for city in CITIES
     )
     process_defaults = [
@@ -587,19 +609,19 @@ def build_city(city: dict) -> str:
     )
     featured_pool = [profile for profile in indexable_subset if profile.get("home_featured") == "是"] or indexable_subset[:3]
     featured_links = "".join(
-        f'<a href="{site_href("../", profile["path"])}"><span>精选推荐</span><b>{esc(profile["name"])}</b><small>{esc(profile["tag"])}风格 · 查看独立详情</small></a>'
+        f'<a href="{site_href(profile["path"])}"><span>精选推荐</span><b>{esc(profile["name"])}</b><small>{esc(profile["tag"])}风格 · 查看独立详情</small></a>'
         for profile in featured_pool[:3]
     )
     featured_section = ""
     if featured_links:
         featured_section = f'''<section class="city-featured"><div class="wrap"><div class="section-head"><div><span class="kicker">{esc(city['featured_kicker'])}</span><h2>{esc(city['featured_title'])}</h2></div><p>{esc(city['featured_description'])}</p></div><div class="city-featured-links">{featured_links}</div></div></section>'''
     other_cities = "".join(
-        f'<a href="{site_href("../", other["slug"])}">浏览{other["name"]}资源库 <span aria-hidden="true">→</span></a>'
+        f'<a href="{site_href(other["slug"])}">浏览{other["name"]}资源库 <span aria-hidden="true">→</span></a>'
         for other in CITIES if other["slug"] != city["slug"]
     )
     updated = f'<time class="content-updated" datetime="{esc(city.get("last_updated", ""))}">最后更新：{esc(city.get("last_updated", ""))}</time>' if city.get("last_updated") else ""
     body = f"""
-<section class="city-hero"><div class="wrap"><div class="breadcrumbs"><a href="{site_href('../')}">{esc(HOME_CONTENT['nav_home_label'])}</a><span>/</span><span>{esc(city['name'])}资源库</span></div><span class="kicker">{esc(city['hero_kicker'])}</span><h1>{esc(city['hero_title'])}</h1><p>{esc(city['intro'])}</p>{updated}</div></section>
+<section class="city-hero"><div class="wrap"><div class="breadcrumbs"><a href="{site_href()}">{esc(HOME_CONTENT['nav_home_label'])}</a><span>/</span><span>{esc(city['name'])}资源库</span></div><span class="kicker">{esc(city['hero_kicker'])}</span><h1>{esc(city['hero_title'])}</h1><p>{esc(city['intro'])}</p>{updated}</div></section>
 <section class="section city-all"><div class="wrap"><div class="section-head"><div><span class="kicker">{esc(city['all_kicker'])}</span><h2>{esc(city['all_title'])}</h2></div></div><div class="profile-grid">{cards}</div></div></section>
 <section class="city-faq"><div class="wrap faq-grid"><div><span class="kicker">{esc(city['faq_kicker'])}</span><h2>{esc(city['faq_title'])}</h2><p>{esc(city['faq_description'])}</p></div><div class="faq-list">{faqs}</div></div></section>
 <section class="city-crosslinks"><div class="wrap"><span class="kicker">{esc(city['more_kicker'])}</span><h2>{esc(city['more_title'])}</h2><div>{other_cities}</div></div></section>"""
@@ -642,7 +664,7 @@ def build_profile(profile: dict) -> str:
         video_title = profile.get("video_title") or f"{profile['name']}资料视频"
         video_description = profile.get("video_description") or f"{profile['name']}相关资料视频"
         video_section = f'''<section class="video-section"><div class="wrap"><div class="section-head"><div><span class="kicker">PROFILE VIDEO</span><h2>{esc(video_title)}</h2></div><p>{esc(video_description)}</p></div><div class="video-frame"><video controls preload="metadata" poster="{prefix}{esc(poster)}"><source src="{prefix}{esc(video_source)}" type="video/mp4"></video></div></div></section>'''
-    related_footer = f'<div class="related-return"><a href="{site_href(prefix, profile["city_slug"])}">查看{esc(profile["city"])}全部资料 <span aria-hidden="true">→</span></a><a href="{site_href(prefix)}">返回顶奢首页 <span aria-hidden="true">→</span></a></div>'
+    related_footer = f'<div class="related-return"><a href="{site_href(profile["city_slug"])}">查看{esc(profile["city"])}全部资料 <span aria-hidden="true">→</span></a><a href="{site_href()}">返回顶奢首页 <span aria-hidden="true">→</span></a></div>'
     related_section = random_profile_section(
         f'profile-related-{profile["path"]}',
         related_pool,
@@ -655,13 +677,13 @@ def build_profile(profile: dict) -> str:
         footer_links=related_footer,
     )
     body = f"""
-<div class="wrap breadcrumbs detail-crumb"><a href="{site_href(prefix)}">首页</a><span>/</span><a href="{site_href(prefix, profile['city_slug'])}">{profile['city']}资源库</a><span>/</span><span>{profile['name']}</span></div>
+<div class="wrap breadcrumbs detail-crumb"><a href="{site_href()}">首页</a><span>/</span><a href="{site_href(profile['city_slug'])}">{profile['city']}资源库</a><span>/</span><span>{profile['name']}</span></div>
 <section class="detail wrap">
   <div class="gallery" data-gallery><figure class="gallery-main">{media_placeholder(prefix, profile, 1, 'main-photo', eager=True)}<figcaption>{esc(media_caption(profile, 1))}</figcaption></figure><div class="thumb-row">{thumbs}</div></div>
-  <article class="detail-copy"><span class="kicker">{profile['city']} · CURATED PROFILE</span><h1>{profile['name']}</h1><p class="lead">{profile['summary']}</p><div class="facts"><div><span>城市</span><b>{profile['city']}</b></div><div><span>风格</span><b>{profile['tag']}</b></div><div><span>媒体</span><b>{profile_media_label(profile)}</b></div></div>{date_meta}<p>{profile['intro']}</p><a class="back-city-link" href="{site_href(prefix, profile['city_slug'])}">返回{profile['city']}资源库查看全部资料 <span aria-hidden="true">→</span></a><button class="consult detail-consult" data-chat-open type="button"><span class="button-logo" aria-hidden="true"><img src="{prefix}assets/brand-logo.svg" alt=""></span><span class="button-copy"><b>立即咨询</b><small>PRIVATE CONCIERGE</small></span><span class="button-arrow" aria-hidden="true">↗</span></button></article>
+  <article class="detail-copy"><span class="kicker">{profile['city']} · CURATED PROFILE</span><h1>{profile['name']}</h1><p class="lead">{profile['summary']}</p><div class="facts"><div><span>城市</span><b>{profile['city']}</b></div><div><span>风格</span><b>{profile['tag']}</b></div><div><span>媒体</span><b>{profile_media_label(profile)}</b></div></div>{date_meta}<p>{profile['intro']}</p><a class="back-city-link" href="{site_href(profile['city_slug'])}">返回{profile['city']}资源库查看全部资料 <span aria-hidden="true">→</span></a><button class="consult detail-consult" data-chat-open type="button"><span class="button-logo" aria-hidden="true"><img src="{prefix}assets/brand-logo.svg" alt=""></span><span class="button-copy"><b>立即咨询</b><small>PRIVATE CONCIERGE</small></span><span class="button-arrow" aria-hidden="true">↗</span></button></article>
 </section>
 {video_section}
-<section class="content-section"><div class="wrap narrow"><span class="kicker">PROFILE NOTE</span><h2>{profile['name']}独立介绍</h2>{body_paragraphs}<p>继续浏览<a href="{site_href(prefix, profile['city_slug'])}">{profile['city']}精选资料与城市资源库</a>，或查看下方相关推荐。</p></div></section>
+<section class="content-section"><div class="wrap narrow"><span class="kicker">PROFILE NOTE</span><h2>{profile['name']}独立介绍</h2>{body_paragraphs}<p>继续浏览<a href="{site_href(profile['city_slug'])}">{profile['city']}精选资料与城市资源库</a>，或查看下方相关推荐。</p></div></section>
 {related_section}"""
     page_schema = {"@type": "WebPage", "name": profile["name"], "description": profile["seo_description"], "url": f"{DOMAIN}/{profile['path']}"}
     if image_urls:
@@ -745,7 +767,7 @@ def editable_fixed_body(kind: str) -> tuple[str, str, str]:
 
     if kind == "about":
         city_links = "".join(
-            f'<a href="{site_href("../", city["slug"])}"><b>{esc(city["name"])}资源库</b><small>{esc(city["line"])}</small></a>'
+            f'<a href="{site_href(city["slug"])}"><b>{esc(city["name"])}资源库</b><small>{esc(city["line"])}</small></a>'
             for city in CITIES
         )
         body = f'''<section class="legal-hero"><div class="wrap narrow"><span class="kicker">{esc(data['hero_kicker'])}</span><h1>{esc(data['hero_title'])}</h1><p>{esc(data['hero_description'])}</p></div></section>
@@ -997,7 +1019,7 @@ def build() -> None:
     write(DIST / "photos" / "README.txt", "媒体文件命名说明\n\n请将文件放入项目根目录 photos 下的对应目录，例如 photos/shanghai-model-001。\n照片命名：01.jpg、02.jpg、03.jpg（也支持 jpeg、png、webp、avif）。\n视频命名：profile.mp4（可选）。有视频时请在工作表填写标题、描述、上传日期和时长。\n重新构建后，真实图片会生成响应式 WebP，并在资料允许收录后进入图片站点地图，无需手改 HTML。\n")
     write(ROOT / "profiles.json", json.dumps(ALL_PROFILES, ensure_ascii=False, indent=2) + "\n")
     not_found = FIXED_PAGES["not_found"]
-    not_found_body = f'<section class="legal-hero"><div class="wrap narrow"><span class="kicker">{esc(not_found["hero_kicker"])}</span><h1>{esc(not_found["hero_title"])}</h1><p>{esc(not_found["hero_description"])}</p><p><a class="text-link" href="index.html">{esc(not_found["button_label"])} →</a></p></div></section>'
+    not_found_body = f'<section class="legal-hero"><div class="wrap narrow"><span class="kicker">{esc(not_found["hero_kicker"])}</span><h1>{esc(not_found["hero_title"])}</h1><p>{esc(not_found["hero_description"])}</p><p><a class="text-link" href="{site_href()}">{esc(not_found["button_label"])} →</a></p></div></section>'
     write(DIST / "404.html", page(not_found["seo_title"], not_found["seo_description"], f"{DOMAIN}/404.html", 0, not_found_body, indexable=False))
     promote_dist()
 
