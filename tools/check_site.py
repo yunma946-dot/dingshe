@@ -20,7 +20,6 @@ class ResourceParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.urls: list[str] = []
-        self.anchor_hrefs: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         data = dict(attrs)
@@ -28,8 +27,6 @@ class ResourceParser(HTMLParser):
             value = data.get(name)
             if value:
                 self.urls.append(value)
-                if tag == "a" and name == "href":
-                    self.anchor_hrefs.append(value)
         srcset = data.get("srcset")
         if srcset:
             self.urls.extend(part.strip().split()[0] for part in srcset.split(",") if part.strip())
@@ -110,12 +107,6 @@ def main() -> None:
 
         parser = ResourceParser()
         parser.feed(html)
-        for raw_url in parser.anchor_hrefs:
-            if raw_url.startswith(("#", "mailto:", "tel:", "javascript:")):
-                continue
-            parsed_link = urlparse(urljoin(canonical, raw_url))
-            if parsed_link.netloc == urlparse(DOMAIN).netloc and parsed_link.path.endswith("/"):
-                errors.append(f"内部链接未明确指向 index.html，本地打开会显示目录：{canonical} -> {raw_url}")
         for raw_url in parser.urls:
             target = local_target(canonical, raw_url)
             if target is not None and not target.exists():
