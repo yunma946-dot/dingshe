@@ -90,6 +90,23 @@ def date_text(value: object) -> str:
     return date(int(match.group(1)), int(match.group(2)), int(match.group(3))).isoformat()
 
 
+def video_upload_date_text(value: object) -> str:
+    from datetime import datetime, timedelta, timezone
+
+    text = cell_text(value)
+    if not text:
+        return ""
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        timestamp = value if isinstance(value, datetime) else datetime.fromisoformat(text)
+    except ValueError:
+        timestamp = datetime.fromisoformat(date_text(value))
+    if timestamp.utcoffset() is None:
+        timestamp = timestamp.replace(tzinfo=timezone(timedelta(hours=8)))
+    return timestamp.isoformat(timespec="seconds")
+
+
 def positive_int(value: object, label: str, row: int) -> int:
     text = cell_text(value)
     try:
@@ -317,7 +334,7 @@ def read_profiles(workbook, cities: list[dict], brand_name: str) -> list[dict]:
         image_captions = {1: f"{name}资料主图", 2: f"{name}资料细节", 3: f"{name}资料展示"}
         first_published = date_text(sheet.cell(row, columns["首次发布日期"]).value)
         last_updated = date_text(sheet.cell(row, columns["最后更新日期"]).value)
-        video_upload_date = date_text(sheet.cell(row, columns["视频上传日期"]).value)
+        video_upload_date = video_upload_date_text(sheet.cell(row, columns["视频上传日期"]).value)
 
         profile = {
             "city": city,
