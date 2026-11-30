@@ -312,7 +312,7 @@ def read_profiles(workbook, cities: list[dict], brand_name: str) -> list[dict]:
             raise ValueError(f"资料表第 {row} 行页面名称不能为空。")
         summary = value(row, "卡片/顶部简介") or f"{name}独立资料展示页。"
         seo_title = value(row, "SEO标题") or f"{name}｜图片与视频｜{brand_name}"
-        seo_description = f"浏览{name}的独立资料、图片说明、内容介绍与相关推荐。"
+        seo_description = value(row, 'SEO描述') or (f"浏览{name}的独立资料、图片说明、内容介绍与相关推荐。")
         media_dir = f"photos/{city_slug}-{slug}"
         process_media = value(row, "处理图片") == "是"
         publish_status = value(row, "发布状态")
@@ -346,7 +346,7 @@ def read_profiles(workbook, cities: list[dict], brand_name: str) -> list[dict]:
             "intro": value(row, "详情说明"),
             "seo_title": seo_title,
             "seo_description": seo_description,
-            "body_1": f"以上是{name}的照片、资料、无需注册登录即可浏览。",
+            "body_1": value(row, '正文1') or (f"以上是{name}的照片、资料、无需注册登录即可浏览。"),
             "body_2": value(row, "正文2"),
             "body_3": value(row, "正文3"),
             "process_media": process_media,
@@ -356,14 +356,14 @@ def read_profiles(workbook, cities: list[dict], brand_name: str) -> list[dict]:
             "display_order": positive_int(sheet.cell(row, columns["显示顺序"]).value, "显示顺序", row),
             "first_published": first_published,
             "last_updated": last_updated,
-            "image_1_alt": image_alts[1],
-            "image_1_caption": image_captions[1],
-            "image_2_alt": image_alts[2],
-            "image_2_caption": image_captions[2],
-            "image_3_alt": image_alts[3],
-            "image_3_caption": image_captions[3],
-            "video_title": f"{name}资料视频",
-            "video_description": f"{name}相关资料视频",
+            "image_1_alt": value(row, '图片1 ALT') or (image_alts[1]),
+            "image_1_caption": value(row, '图片1说明') or (image_captions[1]),
+            "image_2_alt": value(row, '图片2 ALT') or (image_alts[2]),
+            "image_2_caption": value(row, '图片2说明') or (image_captions[2]),
+            "image_3_alt": value(row, '图片3 ALT') or (image_alts[3]),
+            "image_3_caption": value(row, '图片3说明') or (image_captions[3]),
+            "video_title": value(row, '视频标题') or (f"{name}资料视频"),
+            "video_description": value(row, '视频描述') or (f"{name}相关资料视频"),
             "video_poster": value(row, "视频封面"),
             "video_upload_date": video_upload_date,
             "video_duration": value(row, "视频时长"),
@@ -439,10 +439,6 @@ def read_workbook(workbook_path: Path) -> tuple[list[dict], dict]:
     if not SITE_CONTENT_PATH.exists():
         raise FileNotFoundError("缺少 site_content.json，无法确认整站字段。")
     existing = json.loads(SITE_CONTENT_PATH.read_text(encoding="utf-8"))
-    formula_workbook = load_workbook(workbook_path, data_only=False)
-    require_sheets(formula_workbook)
-    if sync_profile_auto_formulas(formula_workbook):
-        formula_workbook.save(workbook_path)
 
     workbook = load_workbook(workbook_path, data_only=True)
     require_sheets(workbook)
