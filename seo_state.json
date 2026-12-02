@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02",
+  "generated_at": "2026-12-03",
   "pages": {
     "https://hqq2.com/": {
       "hash": "787e1c7467b624fe0d0c2476de0cda6d609d9adc40a9d092a05ec95a2cc547e2",
@@ -7,28 +7,28 @@
       "indexable": true
     },
     "https://hqq2.com/shanghai/": {
-      "hash": "9c93ebe0472dac60c8594470b1ded0bd1211df54298348a8f01cacb0641dc060",
-      "lastmod": "2026-12-02",
+      "hash": "cf0dbf9857a1c1e0390f7bc8947ffc5caccbd19b5793e0f7544e5d8692ba3eb1",
+      "lastmod": "2026-12-03",
       "indexable": true
     },
     "https://hqq2.com/guangzhou/": {
-      "hash": "925382f09128c865ced8920c51c3a2377ade7df235f65a19ebe9daab0894807b",
-      "lastmod": "2026-12-02",
+      "hash": "c709842785f40a11ab963442360538cc364aa826f0721e0c313914f62b365354",
+      "lastmod": "2026-12-03",
       "indexable": true
     },
     "https://hqq2.com/shenzhen/": {
-      "hash": "33323b91c3592f96cc846cfe87a89639dee99c060daecbe72161eca8d1a5029b",
-      "lastmod": "2026-12-02",
+      "hash": "d31071c1ec01dc51d41cee3c99c871160ecf6094a834577f9a2f8241978faf1d",
+      "lastmod": "2026-12-03",
       "indexable": true
     },
     "https://hqq2.com/beijing/": {
-      "hash": "6c28e4556d5f772303d0e700a2415a6cd0a395e00e8e6286d45e0a7d3a999545",
-      "lastmod": "2026-12-02",
+      "hash": "3bfc9efce12200686514c275e076301e197ee9b9cd6f52cb133c92886ccb6113",
+      "lastmod": "2026-12-03",
       "indexable": true
     },
     "https://hqq2.com/hangzhou/": {
-      "hash": "28da4a35468f456c0659898cdb88bd47f2befb88ed70537d8f94d775912bee15",
-      "lastmod": "2026-12-02",
+      "hash": "e74becedc63ce41a3241e5bb425d0f4546d9d8e649da30ba1925cdfb9be11391",
+      "lastmod": "2026-12-03",
       "indexable": true
     },
     "https://hqq2.com/shanghai/model-001/": {
