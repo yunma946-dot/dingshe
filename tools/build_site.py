@@ -496,29 +496,6 @@ def build_home() -> str:
         f'<a class="city-card" href="{site_href(city["slug"])}"><div><h3>{esc(city["name"])}</h3><p>{esc(city["line"])}</p></div><span class="city-card-link">{esc(home["city_card_link_label"])} →</span></a>'
         for city in CITIES
     )
-    process_defaults = [
-        ("联系客服", "打开顶奢专属客服，说明想浏览或咨询的城市资料。"),
-        ("告知需求", "提供城市、时间和偏好，方便客服快速筛选合适资料。"),
-        ("查看资料", "客服发送可查看的页面与媒体内容，您可以继续比较和筛选。"),
-        ("确认安排", "确认选择、时间和必要事项；如有变化请及时沟通。"),
-        ("保持联系", "按确认信息进行后续沟通，并通过官方客服核对最新情况。"),
-    ]
-    process_items = [
-        (
-            str(home.get(f"process_{index}_label", fallback_label)),
-            str(home.get(f"process_{index}_text", fallback_text)),
-        )
-        for index, (fallback_label, fallback_text) in enumerate(process_defaults, start=1)
-    ]
-    process_tabs = "".join(
-        f'<button class="process-tab{" active" if index == 1 else ""}" type="button" role="tab" aria-selected="{"true" if index == 1 else "false"}" aria-controls="process-panel-{index}" id="process-tab-{index}" data-process-tab="{index}"><span>{index:02d}</span><b>{esc(label)}</b></button>'
-        for index, (label, _) in enumerate(process_items, start=1)
-    )
-    process_panels = "".join(
-        f'<article class="process-panel{" active" if index == 1 else ""}" role="tabpanel" id="process-panel-{index}" aria-labelledby="process-tab-{index}" data-process-panel="{index}"{" hidden" if index != 1 else ""}><span>STEP {index:02d}</span><h3>{esc(label)}</h3><p>{esc(text)}</p></article>'
-        for index, (label, text) in enumerate(process_items, start=1)
-    )
-    process_section = f'''<section class="home-process"><div class="wrap"><div class="section-head"><div><span class="kicker">{esc(home.get('process_kicker', 'CONSULTATION PROCESS'))}</span><h2>{esc(home.get('process_title', '预约咨询流程'))}</h2></div></div><div class="process-shell" data-process-tabs><div class="process-tabs" role="tablist" aria-label="预约咨询流程">{process_tabs}</div><div class="process-panels">{process_panels}</div></div></div></section>'''
     try:
         random_count = int(home.get("random_count", 8))
     except (TypeError, ValueError):
@@ -560,7 +537,6 @@ def build_home() -> str:
   <div class="hero-shade"></div>
   <div class="wrap hero-copy"><div class="kicker">{esc(home['hero_kicker'])}</div><h1>{esc(home['hero_title_line1'])}<br><em>{esc(home['hero_title_emphasis'])}</em></h1><p>{esc(home['hero_description'])}</p></div>
 </section>
-{process_section}
 {random_section}
 {faq_section}"""
     schema = json.dumps({
@@ -761,8 +737,7 @@ def fixed_body(kind: str) -> tuple[str, str, str, str]:
 def editable_fixed_body(kind: str) -> tuple[str, str, str]:
     data = FIXED_PAGES[kind]
     if kind == "contact":
-        city_points = "".join(f"<span>{esc(city['name'])}</span>" for city in CITIES)
-        body = f'''<section class="legal-hero contact-hero"><div class="wrap narrow"><span class="kicker">{esc(data['hero_kicker'])}</span><h1>{esc(data['hero_title'])}</h1><p>{esc(data['hero_description'])}</p></div></section><section class="contact-page"><div class="wrap contact-layout"><div class="contact-intro"><span class="kicker">{esc(data['intro_kicker'])}</span><h2>{esc(data['intro_title'])}</h2><p>{esc(data['intro_text'])}</p><div class="contact-points">{city_points}</div><div class="contact-details"><a href="mailto:{esc(CONTACT_EMAIL)}"><span>{esc(data['email_label'])}</span><b>{esc(CONTACT_EMAIL)}</b></a><div><span>{esc(data['address_label'])}</span><address>{esc(CONTACT_ADDRESS)}</address></div></div><p class="contact-legal">{esc(data['legal_text'])}</p></div><div class="contact-card"><img src="../assets/brand-logo.svg" alt="{esc(BRAND)} DS 专属服务标识" width="92" height="92"><span class="contact-card-en">{esc(data['card_kicker'])}</span><h2>{esc(data['card_title'])}</h2><p>{esc(data['card_text'])}</p><button class="consult detail-consult contact-consult" data-chat-open type="button"><span class="button-logo" aria-hidden="true"><img src="../assets/brand-logo.svg" alt=""></span><span class="button-copy"><b>{esc(data['button_title'])}</b><small>{esc(data['button_subtitle'])}</small></span><span class="button-arrow" aria-hidden="true">↗</span></button></div></div></section>'''
+        body = (ROOT / "tools" / "contact.html").read_text(encoding="utf-8")
         return data["seo_title"], data["seo_description"], body
 
     if kind == "about":
@@ -921,7 +896,8 @@ def build() -> None:
         shutil.rmtree(DIST)
     (DIST / "assets").mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / "assets" / "hero-city.png", DIST / "assets" / "hero-city.png")
-    for name in ["style.css", "site.js", "favicon.svg", "brand-logo.svg", "profile-placeholder-1.svg", "profile-placeholder-2.svg", "profile-placeholder-3.svg", "video-poster.svg"]:
+    for name in ("style.css", "site.js", "contact.css", "contact.js", "favicon.svg", "brand-logo.svg",
+                 "profile-placeholder-1.svg", "profile-placeholder-2.svg", "profile-placeholder-3.svg", "video-poster.svg"):
         shutil.copy2(ROOT / "assets" / name, DIST / "assets" / name)
     if MEDIA_SOURCE.exists():
         shutil.copytree(MEDIA_SOURCE, DIST / "photos", dirs_exist_ok=True)
@@ -964,7 +940,13 @@ def build() -> None:
     for kind in ["about", "contact", "privacy", "terms"]:
         title, description, body = editable_fixed_body(kind)
         url = f"{DOMAIN}/{kind}/"
-        add_page(url, DIST / kind / "index.html", page(title, description, url, 1, body), indexable=True)
+        extra_head = ""
+        if kind == "contact":
+            extra_head = (
+                '<link rel="stylesheet" href="../assets/contact.css">\n'
+                '<script src="../assets/contact.js" defer></script>'
+            )
+        add_page(url, DIST / kind / "index.html", page(title, description, url, 1, body, extra_head), indexable=True)
 
     today = date.today().isoformat()
     new_state: dict[str, dict] = {}

@@ -151,12 +151,13 @@ def main() -> None:
     if "G-T14GCNR5FL" not in home_html:
         errors.append("首页缺少 GA4 代码：G-T14GCNR5FL")
     for required_marker, label in (
-        ('data-process-tabs', '预约咨询流程'),
         ('data-random-profiles', '随机资料推荐'),
         ('data-home-faq-question', '首页常见问题'),
     ):
         if required_marker not in home_html:
             errors.append(f"首页缺少{label}模块")
+    if "data-process-tabs" in home_html:
+        errors.append("首页仍包含已移除的预约咨询流程")
     if 'class="promise"' in home_html:
         errors.append("首页仍包含已要求移除的三栏介绍板块")
 

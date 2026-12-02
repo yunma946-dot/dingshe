@@ -1,0 +1,186 @@
+.booking-contact {
+  padding: clamp(32px, 6vw, 76px) 0;
+  background: radial-gradient(ellipse at top left, #291520, transparent 38rem), #110a0f;
+  color: #f7ede5;
+}
+.booking-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.booking-contact-card,
+#contact-wechat-dialog {
+  border: 1px solid #70474b;
+  background: #21131b;
+}
+.booking-contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(22px, 4vw, 36px);
+}
+.booking-contact-card .kicker {
+  color: #e5b586;
+}
+.booking-contact-card :is(h1, h2) {
+  margin: 6px 0 16px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.35;
+}
+.booking-contact-card p {
+  margin: 0 0 12px;
+}
+.booking-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+.booking-contact-button {
+  padding: 8px 15px;
+  min-height: 44px;
+  border: 1px solid #e5b586;
+  border-radius: 4px;
+  background: #e5b586;
+  color: #26141a;
+  font-weight: 700;
+  cursor: pointer;
+}
+.booking-contact-button:hover {
+  background: #f3cba5;
+}
+.booking-contact-button:focus-visible,
+.contact-wechat-close:focus-visible,
+#contact-wechat-id:focus-visible {
+  outline: 2px solid #f3cba5;
+  outline-offset: 3px;
+}
+.contact-guide-content {
+  width: min(100%, 740px);
+  margin: 0 auto;
+}
+#contact-payment,
+#contact-booking-guide {
+  margin-top: clamp(32px, 6vw, 62px);
+}
+.contact-guide-content h2 {
+  margin: 0 0 20px;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.35;
+}
+.contact-guide-content p {
+  margin: 0 0 14px;
+  font-weight: 400;
+  line-height: 1.9;
+}
+.contact-guide-content p:last-child {
+  margin-bottom: 0;
+}
+#contact-booking-guide section + section {
+  margin-top: 36px;
+  padding-top: 36px;
+  border-top: 1px solid #70474b;
+}
+.contact-service-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 24px;
+}
+.contact-service-metrics > div {
+  border-inline-start: 2px solid #c38b69;
+  padding-inline-start: 12px;
+}
+.contact-service-metrics dt {
+  color: #d4af9b;
+  font-size: .875rem;
+}
+.contact-service-metrics dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+#contact-wechat-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: #f7ede5;
+  box-shadow: 0 20px 56px #0008;
+}
+#contact-wechat-dialog::backdrop {
+  background: #0d060ad0;
+}
+.contact-wechat-inner {
+  padding: clamp(18px, 4vw, 28px);
+}
+.contact-wechat-header,
+.contact-wechat-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.contact-wechat-header {
+  margin-bottom: 16px;
+}
+.contact-wechat-header h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
+}
+.contact-wechat-close {
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #70474b;
+  border-radius: 50%;
+  color: inherit;
+  background: #301e26;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.contact-wechat-account {
+  margin-top: 4px;
+}
+#contact-wechat-id {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #70474b;
+  border-radius: 4px;
+  background: #301e26;
+  color: inherit;
+  font: inherit;
+}
+#contact-wechat-copy {
+  flex-shrink: 0;
+}
+.contact-wechat-status {
+  color: #f3cba5;
+}
+.contact-wechat-status:empty {
+  margin: 0;
+}
+.contact-wechat-intro {
+  margin: 16px 0 8px;
+}
+#contact-wechat-dialog ol {
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+#contact-wechat-dialog li + li {
+  margin-top: 6px;
+}
+@media (max-width: 640px) {
+  .booking-contact-grid,
+  .contact-service-metrics {
+    grid-template-columns: 1fr;
+  }
+}
