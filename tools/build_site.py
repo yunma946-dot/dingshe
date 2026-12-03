@@ -25,7 +25,7 @@ BRAND = "顶奢"
 BRAND_EN = "DINGSHE"
 CONTACT_EMAIL = "dingshe1@outlook.com"
 CONTACT_ADDRESS = "123 Fashion Avenue, Suite 400, New York, NY 10001, USA"
-GA4_ID = "G-T14GCNR5FL"
+GA4_ID = "G-Y6RVRSV2Z2"
 
 CITIES = [
     {
@@ -312,11 +312,12 @@ def page(
 ) -> str:
     prefix = root_prefix(depth)
     robots = "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" if indexable else "noindex,follow"
-    analytics = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA4_ID}',{{anonymize_ip:true}});</script>"""
+    analytics = f"""<script async src="https://www.googletagmanager.com/gtm.js?id={GA4_ID}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());</script>"""
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
+  {analytics}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{esc(title)}</title>
@@ -326,7 +327,6 @@ def page(
   <meta name="theme-color" content="#080b12">
   <link rel="icon" type="image/svg+xml" href="{prefix}assets/favicon.svg">
   <link rel="stylesheet" href="{prefix}assets/style.css?v=20260926c">
-  {analytics}
   {extra_head}
 </head>
 <body>

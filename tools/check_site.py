@@ -13,6 +13,8 @@ from urllib.parse import urljoin, urlparse
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 DOMAIN = "https://hqq2.com"
+GOOGLE_TAG_ID = "G-Y6RVRSV2Z2"
+GOOGLE_TAG_URL = f"https://www.googletagmanager.com/gtm.js?id={GOOGLE_TAG_ID}"
 TEMPLATE_MARKERS = ("当前为首批资料模板", "待更新", "示例内容", "预留三张照片", "预留三张图片")
 
 
@@ -20,9 +22,14 @@ class ResourceParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.urls: list[str] = []
+        self.google_tag_scripts: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         data = dict(attrs)
+        if tag == "script" and (source := data.get("src")):
+            parsed = urlparse(source)
+            if parsed.hostname == "www.googletagmanager.com" and parsed.path in ("/gtm.js", "/gtag/js"):
+                self.google_tag_scripts.append(source)
         for name in ("href", "src", "poster"):
             value = data.get(name)
             if value:
@@ -107,6 +114,8 @@ def main() -> None:
 
         parser = ResourceParser()
         parser.feed(html)
+        if parser.google_tag_scripts != [GOOGLE_TAG_URL]:
+            errors.append(f"Google 标签须使用 {GOOGLE_TAG_ID} 且只加载一次：{path.relative_to(DIST)}")
         for raw_url in parser.urls:
             target = local_target(canonical, raw_url)
             if target is not None and not target.exists():
@@ -148,8 +157,6 @@ def main() -> None:
         if not (DIST / required).exists():
             errors.append(f"缺少发布文件：{required}")
     home_html = (DIST / "index.html").read_text(encoding="utf-8")
-    if "G-T14GCNR5FL" not in home_html:
-        errors.append("首页缺少 GA4 代码：G-T14GCNR5FL")
     for required_marker, label in (
         ('data-random-profiles', '随机资料推荐'),
         ('data-home-faq-question', '首页常见问题'),
